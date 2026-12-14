@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=320, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<title>X1C Monitor</title>
+<style type="text/css">
+* {
+  -webkit-box-sizing: border-box;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: rgba(255, 255, 255, 0.16);
+}
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 320px;
+  height: 100%;
+  background: #000000;
+  color: #F5F5F5;
+  font-family: "Droid Sans", "Roboto", Arial, Helvetica, sans-serif;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#app {
+  width: 316px;
+  margin: 0 auto;
+  padding: 2px 2px 2px 2px;
+  position: relative;
+  left: 0px;
+  top: 0px;
+}
+
+/* Persistent 3-Tab Navigation Bar (>= 44px touch target) */
+.tab-bar {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+  background: #0D0D0D;
+  border: 1px solid #262626;
+  border-radius: 5px;
+  margin-bottom: 5px;
+  overflow: hidden;
+}
+.tab-cell {
+  display: table-cell;
+  width: 33.33%;
+  border-right: 1px solid #222222;
+}
+.tab-cell-last {
+  display: table-cell;
+  width: 33.34%;
+}
+.tab-btn {
+  display: block;
+  width: 100%;
+  height: 44px;
+  line-height: 41px;
+  background: #0D0D0D;
+  color: #9E9E9E;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 0.4px;
+  text-align: center;
+  padding: 0;
+  cursor: pointer;
+}
+.tab-btn-active {
+  background: #102418;
+  color: #FFFFFF;
+  border-bottom: 3px solid #00E676;
+}
+.live-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 4px;
+  background: #616161;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+.live-dot-on {
+  background: #FF1744;
+}
+
+/* Alert Banner */
+#alert-banner {
+  display: none;
+  background: #B71C1C;
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: bold;
+  padding: 4px 6px;
+  margin-bottom: 5px;
+  border: 1px solid #FF5252;
+  border-radius: 4px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Tab Panels */
+.tab-panel {
+  display: none;
+}
+.tab-panel-active {
+  display: block;
+}
+
+/* Shared Cards & Badges */
+.card {
+  background: #101010;
+  border: 1px solid #2B2B2B;
+  border-radius: 5px;
+  padding: 7px 8px;
+  margin-bottom: 6px;
+}
+.top-bar {
+  display: table;
+  width: 100%;
+  margin-bottom: 5px;
+}
+.top-left, .top-right {
+  display: table-cell;
+  vertical-align: middle;
+}
+.top-right {
+  text-align: right;
+}
+.conn-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 5px;
+  background: #FF1744;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.conn-on { background: #00E676; }
+
+.state-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  font-size: 14px;
+  font-weight: bold;
+  letter-spacing: 0.6px;
+  border-radius: 4px;
+  background: #263238;
+  color: #FFFFFF;
+  border: 1px solid #546E7A;
+  vertical-align: middle;
+}
+.state-badge-sm {
+  padding: 2px 7px;
+  font-size: 12px;
+}
+.state-running { background: #1B5E20; border-color: #00E676; color: #E8F5E9; }
+.state-pause   { background: #E65100; border-color: #FFB300; color: #FFF8E1; }
+.state-finish  { background: #0D47A1; border-color: #40C4FF; color: #E1F5FE; }
+.state-failed  { background: #B71C1C; border-color: #FF5252; color: #FFEBEE; }
+.state-idle    { background: #212121; border-color: #616161; color: #BDBDBD; }
+.state-offline { background: #4A0000; border-color: #FF1744; color: #FF8A80; }
+
+.layer-lbl {
+  color: #9E9E9E;
+  font-size: 12px;
+  font-weight: bold;
+}
+.layer-val {
+  color: #FFFFFF;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+/* ==================== TAB 1: STATUS ==================== */
+.hero-table {
+  display: table;
+  width: 100%;
+}
+.hero-left {
+  display: table-cell;
+  vertical-align: bottom;
+  width: 47%;
+}
+.hero-right {
+  display: table-cell;
+  vertical-align: bottom;
+  text-align: right;
+  width: 53%;
+}
+.pct-val {
+  font-size: 46px;
+  line-height: 44px;
+  font-weight: bold;
+  color: #FFFFFF;
+}
+.pct-unit {
+  font-size: 20px;
+  color: #9E9E9E;
+  font-weight: bold;
+  margin-left: 1px;
+}
+.eta-val {
+  font-size: 26px;
+  line-height: 28px;
+  font-weight: bold;
+  color: #00E676;
+}
+.stage-text {
+  font-size: 14px;
+  color: #CFD8DC;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 160px;
+  display: inline-block;
+}
+.prog-track {
+  width: 100%;
+  height: 12px;
+  background: #222222;
+  border-radius: 5px;
+  margin-top: 7px;
+  overflow: hidden;
+}
+.prog-fill {
+  height: 12px;
+  width: 0%;
+  background: #00E676;
+}
+.job-name {
+  font-size: 13px;
+  color: #90A4AE;
+  margin-top: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Temps Row (Larger Fonts) */
+.temps-table {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+  margin-bottom: 6px;
+}
+.temp-cell {
+  display: table-cell;
+  width: 33.33%;
+  padding-right: 4px;
+}
+.temp-cell-last {
+  display: table-cell;
+  width: 33.34%;
+  padding-right: 0;
+}
+.temp-box {
+  background: #101010;
+  border: 1px solid #2B2B2B;
+  border-radius: 5px;
+  padding: 6px 3px;
+  text-align: center;
+}
+.temp-lbl {
+  font-size: 11px;
+  font-weight: bold;
+  color: #9E9E9E;
+  letter-spacing: 0.4px;
+}
+.temp-main {
+  font-size: 26px;
+  line-height: 29px;
+  font-weight: bold;
+  color: #FFFFFF;
+  margin-top: 2px;
+}
+.temp-sub {
+  font-size: 13px;
+  color: #B0BEC5;
+  margin-top: 1px;
+}
+.hot-nozzle { color: #FF7043; }
+.hot-bed    { color: #FFB300; }
+.cool-chmb  { color: #4FC3F7; }
+
+/* AMS / HT Spool Card (Larger Fonts) */
+.ams-card {
+  background: #101010;
+  border: 1px solid #2B2B2B;
+  border-radius: 5px;
+  padding: 6px 5px 7px 5px;
+  margin-bottom: 4px;
+}
+.ams-hdr {
+  display: table;
+  width: 100%;
+  margin-bottom: 5px;
+}
+.ams-hdr-l {
+  display: table-cell;
+  font-size: 12px;
+  font-weight: bold;
+  color: #CFD8DC;
+  letter-spacing: 0.4px;
+}
+.ams-hdr-r {
+  display: table-cell;
+  text-align: right;
+  font-size: 11px;
+  color: #90A4AE;
+}
+.ams-table {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+}
+.ams-cell {
+  display: table-cell;
+  padding: 0 2px;
+  vertical-align: top;
+}
+.ams-pill {
+  background: #1A1A1A;
+  border: 1px solid #383838;
+  border-radius: 4px;
+  padding: 4px 2px;
+  text-align: center;
+}
+.ams-pill-active {
+  background: #0F2B1A;
+  border: 2px solid #00E676;
+  padding: 3px 1px;
+}
+.ams-pill-ht {
+  border-color: #546E7A;
+}
+.ams-pill-active.ams-pill-ht {
+  border: 2px solid #00E676;
+}
+.ams-slot {
+  font-size: 13px;
+  font-weight: bold;
+  color: #E0E0E0;
+  line-height: 15px;
+}
+.ams-pill-active .ams-slot {
+  color: #00E676;
+}
+.ams-swatch {
+  height: 14px;
+  margin: 4px 3px;
+  border-radius: 2px;
+  border: 1px solid #757575;
+}
+.ams-type {
+  font-size: 11px;
+  font-weight: bold;
+  color: #FFFFFF;
+  line-height: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.ams-rem {
+  font-size: 11px;
+  color: #B0BEC5;
+  line-height: 13px;
+  margin-top: 1px;
+}
+
+/* ==================== TAB 2: CONTROLS ==================== */
+.ctx-strip {
+  display: table;
+  width: 100%;
+  background: #101010;
+  border: 1px solid #2B2B2B;
+  border-radius: 5px;
+  padding: 5px 8px;
+  margin-bottom: 6px;
+}
+.ctx-l {
+  display: table-cell;
+  vertical-align: middle;
+}
+.ctx-r {
+  display: table-cell;
+  vertical-align: middle;
+  text-align: right;
+  font-size: 13px;
+  font-weight: bold;
+  color: #E0E0E0;
+}
+.sec-hdr {
+  display: table;
+  width: 100%;
+  margin-bottom: 4px;
+}
+.sec-lbl {
+  display: table-cell;
+  font-size: 12px;
+  font-weight: bold;
+  color: #9E9E9E;
+  letter-spacing: 0.5px;
+}
+.sec-val {
+  display: table-cell;
+  text-align: right;
+  font-size: 12px;
+  font-weight: bold;
+  color: #4FC3F7;
+}
+
+.grid-2 {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+  margin-bottom: 7px;
+}
+.g2-l {
+  display: table-cell;
+  width: 50%;
+  padding-right: 3px;
+}
+.g2-r {
+  display: table-cell;
+  width: 50%;
+  padding-left: 3px;
+}
+.grid-4 {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+  margin-bottom: 7px;
+}
+.g4-c {
+  display: table-cell;
+  width: 25%;
+  padding-right: 4px;
+}
+.g4-last {
+  display: table-cell;
+  width: 25%;
+  padding-right: 0;
+}
+.grid-3 {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+  margin-bottom: 4px;
+}
+.g3-c {
+  display: table-cell;
+  width: 33.33%;
+  padding-right: 4px;
+}
+.g3-last {
+  display: table-cell;
+  width: 33.34%;
+  padding-right: 0;
+}
+
+.btn {
+  display: block;
+  width: 100%;
+  height: 58px;
+  border-radius: 5px;
+  border: 2px solid #424242;
+  background: #181818;
+  color: #FFFFFF;
+  font-size: 16px;
+  font-weight: bold;
+  text-align: center;
+  line-height: 18px;
+  padding: 0 4px;
+  cursor: pointer;
+}
+.btn-sub {
+  display: block;
+  font-size: 11px;
+  font-weight: normal;
+  color: #CFD8DC;
+  margin-top: 3px;
+}
+.btn-pause    { background: #2E2100; border-color: #FFB300; color: #FFE082; }
+.btn-resume   { background: #0D3317; border-color: #00E676; color: #B9F6CA; }
+.btn-stop     { background: #260909; border-color: #D32F2F; color: #FF8A80; }
+.btn-stop-arm { background: #C62828; border-color: #FFEB3B; color: #FFFFFF; }
+.btn-dim      { opacity: 0.55; }
+
+.btn-spd {
+  height: 50px;
+  font-size: 12px;
+  line-height: 15px;
+  border-color: #37474F;
+  background: #141A1F;
+  color: #B0BEC5;
+}
+.btn-spd-on {
+  background: #0D2E42;
+  border-color: #29B6F6;
+  color: #FFFFFF;
+}
+
+.btn-light {
+  height: 52px;
+  font-size: 15px;
+  margin-bottom: 7px;
+}
+.btn-light-on  { background: #302808; border-color: #FFD54F; color: #FFF59D; }
+.btn-light-off { background: #161616; border-color: #424242; color: #BDBDBD; }
+
+.btn-fan {
+  height: 56px;
+  font-size: 12px;
+  line-height: 15px;
+  background: #12181C;
+  border-color: #37474F;
+  color: #B0BEC5;
+}
+.btn-fan-on {
+  background: #0E2930;
+  border-color: #26C6DA;
+  color: #E0F7FA;
+}
+.fan-pct {
+  display: block;
+  font-size: 17px;
+  font-weight: bold;
+  color: #FFFFFF;
+  margin-top: 2px;
+}
+.btn:active { background: #333333; }
+
+/* ==================== TAB 3: LIVE FEED ==================== */
+.live-hdr {
+  display: table;
+  width: 100%;
+  margin-bottom: 5px;
+}
+.live-hdr-l {
+  display: table-cell;
+  vertical-align: middle;
+  font-size: 13px;
+  font-weight: bold;
+  color: #FFFFFF;
+}
+.live-hdr-r {
+  display: table-cell;
+  vertical-align: middle;
+  text-align: right;
+  font-size: 12px;
+  color: #90A4AE;
+}
+.cam-box {
+  width: 312px;
+  height: 178px;
+  background: #080808;
+  border: 1px solid #303030;
+  border-radius: 5px;
+  overflow: hidden;
+  position: relative;
+  text-align: center;
+  margin-bottom: 6px;
+}
+.cam-img {
+  display: none;
+  width: 310px;
+  height: 176px;
+  border: 0;
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+#cam-msg {
+  position: absolute;
+  left: 0;
+  top: 72px;
+  width: 310px;
+  font-size: 14px;
+  font-weight: bold;
+  color: #90A4AE;
+  text-align: center;
+}
+.live-stats {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+  background: #101010;
+  border: 1px solid #2B2B2B;
+  border-radius: 5px;
+  padding: 6px 4px;
+  margin-bottom: 6px;
+}
+.ls-cell {
+  display: table-cell;
+  width: 33.33%;
+  text-align: center;
+  border-right: 1px solid #242424;
+}
+.ls-cell-last {
+  display: table-cell;
+  width: 33.34%;
+  text-align: center;
+}
+.ls-val {
+  font-size: 16px;
+  font-weight: bold;
+  color: #FFFFFF;
+  line-height: 19px;
+}
+.ls-lbl {
+  font-size: 11px;
+  color: #9E9E9E;
+  margin-top: 1px;
+}
+.btn-live-act {
+  height: 52px;
+  font-size: 14px;
+  line-height: 16px;
+}
+.btn-feed-on  { background: #102A1A; border-color: #00E676; color: #B9F6CA; }
+.btn-feed-off { background: #261B0A; border-color: #FFB300; color: #FFE082; }
+
+/* Footer */
+.footer {
+  font-size: 11px;
+  color: #888888;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-top: 2px;
+}
+.footer-ok  { color: #00E676; }
+.footer-err { color: #FF5252; }
+</style>
+</head>
+<body ontouchstart="">
+<div id="app">
+  <!-- Persistent 3-Tab Navigation -->
+  <div class="tab-bar">
+    <div class="tab-cell">
+      <button id="tab-btn-status" class="tab-btn tab-btn-active" type="button" onclick="switchTab('status')">STATUS</button>
+    </div>
+    <div class="tab-cell">
+      <button id="tab-btn-controls" class="tab-btn" type="button" onclick="switchTab('controls')">CONTROLS</button>
+    </div>
+    <div class="tab-cell-last">
+      <button id="tab-btn-live" class="tab-btn" type="button" onclick="switchTab('live')"><span id="tab-live-dot" class="live-dot"></span>LIVE</button>
+    </div>
+  </div>
+
+  <div id="alert-banner"></div>
+
+  <!-- ==================== TAB 1: STATUS ==================== -->
+  <div id="panel-status" class="tab-panel tab-panel-active">
+    <div class="top-bar">
+      <div class="top-left">
+        <span id="conn-dot" class="conn-dot"></span><span id="state-badge" class="state-badge state-idle">CONNECTING</span>
+      </div>
+      <div class="top-right">
+        <span class="layer-lbl">LAYER </span><span id="layer-val" class="layer-val">0/0</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="hero-table">
+        <div class="hero-left">
+          <span id="pct-val" class="pct-val">0</span><span class="pct-unit">%</span>
+        </div>
+        <div class="hero-right">
+          <div id="eta-val" class="eta-val">0h 00m</div>
+          <div id="stage-text" class="stage-text">Syncing...</div>
+        </div>
+      </div>
+      <div class="prog-track">
+        <div id="prog-fill" class="prog-fill"></div>
+      </div>
+      <div id="job-name" class="job-name">Bambu Lab X1C</div>
+    </div>
+
+    <div class="temps-table">
+      <div class="temp-cell">
+        <div class="temp-box">
+          <div class="temp-lbl">NOZZLE</div>
+          <div id="nozzle-now" class="temp-main">--&deg;</div>
+          <div id="nozzle-tgt" class="temp-sub">/ --&deg;C</div>
+        </div>
+      </div>
+      <div class="temp-cell">
+        <div class="temp-box">
+          <div class="temp-lbl">BED</div>
+          <div id="bed-now" class="temp-main">--&deg;</div>
+          <div id="bed-tgt" class="temp-sub">/ --&deg;C</div>
+        </div>
+      </div>
+      <div class="temp-cell-last">
+        <div class="temp-box">
+          <div class="temp-lbl">CHAMBER</div>
+          <div id="chmb-now" class="temp-main cool-chmb">--&deg;C</div>
+          <div class="temp-sub">ENCLOSURE</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ams-card">
+      <div class="ams-hdr">
+        <div class="ams-hdr-l">AMS / HT</div>
+        <div id="ams-meta" class="ams-hdr-r">--</div>
+      </div>
+      <div id="ams-table" class="ams-table">
+        <div class="ams-cell"><div class="ams-pill"><div class="ams-slot">A1</div><div class="ams-swatch" style="background:#222"></div><div class="ams-type">--</div><div class="ams-rem">--</div></div></div>
+        <div class="ams-cell"><div class="ams-pill"><div class="ams-slot">A2</div><div class="ams-swatch" style="background:#222"></div><div class="ams-type">--</div><div class="ams-rem">--</div></div></div>
+        <div class="ams-cell"><div class="ams-pill"><div class="ams-slot">A3</div><div class="ams-swatch" style="background:#222"></div><div class="ams-type">--</div><div class="ams-rem">--</div></div></div>
+        <div class="ams-cell"><div class="ams-pill"><div class="ams-slot">A4</div><div class="ams-swatch" style="background:#222"></div><div class="ams-type">--</div><div class="ams-rem">--</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 2: DEVICE CONTROLS ==================== -->
+  <div id="panel-controls" class="tab-panel">
+    <div class="ctx-strip">
+      <div class="ctx-l">
+        <span id="ctrl-state-badge" class="state-badge state-badge-sm state-idle">IDLE</span>
+      </div>
+      <div id="ctrl-summary" class="ctx-r">0% | -- | --&deg; / --&deg;</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="g2-l">
+        <button id="btn-pr" class="btn btn-pause" type="button" onclick="onPauseResume()">
+          PAUSE<span class="btn-sub">HOLD PRINT</span>
+        </button>
+      </div>
+      <div class="g2-r">
+        <button id="btn-stop" class="btn btn-stop" type="button" onclick="onStopTap()">
+          STOP<span class="btn-sub">2-TAP CANCEL</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="sec-hdr">
+      <div class="sec-lbl">PRINT SPEED</div>
+      <div id="ctrl-spd-val" class="sec-val">STANDARD 100%</div>
+    </div>
+    <div class="grid-4">
+      <div class="g4-c">
+        <button id="btn-spd-1" class="btn btn-spd" type="button" onclick="onSetSpeed(1)">SILENT<span class="btn-sub">50%</span></button>
+      </div>
+      <div class="g4-c">
+        <button id="btn-spd-2" class="btn btn-spd btn-spd-on" type="button" onclick="onSetSpeed(2)">STD<span class="btn-sub">100%</span></button>
+      </div>
+      <div class="g4-c">
+        <button id="btn-spd-3" class="btn btn-spd" type="button" onclick="onSetSpeed(3)">SPORT<span class="btn-sub">124%</span></button>
+      </div>
+      <div class="g4-last">
+        <button id="btn-spd-4" class="btn btn-spd" type="button" onclick="onSetSpeed(4)">LUDIC<span class="btn-sub">166%</span></button>
+      </div>
+    </div>
+
+    <button id="btn-light" class="btn btn-light btn-light-off" type="button" onclick="onLightToggle()">
+      CHAMBER LIGHT: OFF<span class="btn-sub">TAP TO TURN ON</span>
+    </button>
+
+    <div class="sec-hdr">
+      <div class="sec-lbl">COOLING FANS (TAP 0/50/100%)</div>
+      <div class="sec-val">G-CODE</div>
+    </div>
+    <div class="grid-3">
+      <div class="g3-c">
+        <button id="btn-fan-part" class="btn btn-fan" type="button" onclick="onFanCycle('part')">PART<span id="fan-part-val" class="fan-pct">0%</span></button>
+      </div>
+      <div class="g3-c">
+        <button id="btn-fan-aux" class="btn btn-fan" type="button" onclick="onFanCycle('aux')">AUX<span id="fan-aux-val" class="fan-pct">0%</span></button>
+      </div>
+      <div class="g3-last">
+        <button id="btn-fan-chamber" class="btn btn-fan" type="button" onclick="onFanCycle('chamber')">CHMB<span id="fan-chamber-val" class="fan-pct">0%</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 3: LIVE VIEW / FEED ==================== -->
+  <div id="panel-live" class="tab-panel">
+    <div class="live-hdr">
+      <div class="live-hdr-l">
+        <span id="cam-dot" class="conn-dot"></span><span id="cam-status-lbl">CAMERA STANDBY</span>
+      </div>
+      <div id="cam-meta" class="live-hdr-r">320x180 RTSPS</div>
+    </div>
+
+    <div class="cam-box">
+      <div id="cam-msg">Connecting to X1C camera...</div>
+      <img id="cam-img-a" class="cam-img" alt="X1C Live View" width="310" height="176">
+      <img id="cam-img-b" class="cam-img" alt="X1C Live View" width="310" height="176">
+    </div>
+
+    <div class="live-stats">
+      <div class="ls-cell">
+        <div id="live-pct" class="ls-val">0%</div>
+        <div id="live-eta" class="ls-lbl">0h 00m</div>
+      </div>
+      <div class="ls-cell">
+        <div id="live-temps" class="ls-val">--&deg;/&ndash;&deg;</div>
+        <div class="ls-lbl">NOZ / BED</div>
+      </div>
+      <div class="ls-cell-last">
+        <div id="live-chmb" class="ls-val cool-chmb">--&deg;C</div>
+        <div id="live-layer" class="ls-lbl">L 0/0</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="g2-l">
+        <button id="btn-live-light" class="btn btn-live-act btn-light-off" type="button" onclick="onLightToggle()">
+          LIGHT: OFF<span class="btn-sub">CHAMBER LED</span>
+        </button>
+      </div>
+      <div class="g2-r">
+        <button id="btn-live-pause" class="btn btn-live-act btn-feed-on" type="button" onclick="onToggleFeed()">
+          PAUSE FEED<span class="btn-sub">HIGH-FPS LIVE</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer" class="footer">Connecting to X1C bridge...</div>
+</div>
+
+<script type="text/javascript">
+(function() {
+  var activeTab = "status";
+  var lastStatus = null;
+  var pollInFlight = false;
+  var stopArmed = false;
+  var stopTimer = null;
+  var footerResetTimer = null;
+
+  // Live Camera state (zero-delay double-buffered <img> over HTTP/1.1 keep-alive)
+  var camPaused = false;
+  var camInFlight = false;
+  var camTimer = null;
+  var camFrameCount = 0;
+  var camNextSlot = 0;
+  var camFpsFrames = 0;
+  var camFpsStart = 0;
+  var camClientFps = 0;
+
+  // Pixel shift anti-retention
+  var shiftIndex = 0;
+  var shiftOffsets = [
+    [0, 0],
+    [1, 0],
+    [2, 1],
+    [1, 2],
+    [0, 1]
+  ];
+
+  var speedNames = {
+    1: "SILENT 50%",
+    2: "STANDARD 100%",
+    3: "SPORT 124%",
+    4: "LUDICROUS 166%"
+  };
+
+  function el(id) {
+    return document.getElementById(id);
+  }
+
+  function escapeHtml(str) {
+    var s = String(str || "");
+    return s.replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+  }
+
+  function formatEta(mins) {
+    var m = parseInt(mins, 10);
+    if (isNaN(m) || m <= 0) {
+      return "0h 00m";
+    }
+    var h = Math.floor(m / 60);
+    var rem = m % 60;
+    var remStr = rem < 10 ? ("0" + rem) : String(rem);
+    return h + "h " + remStr + "m";
+  }
+
+  function formatTemp(val) {
+    var n = parseFloat(val);
+    if (isNaN(n)) {
+      return "--";
+    }
+    return String(Math.round(n));
+  }
+
+  function stateBadgeClass(gState, connected, small) {
+    var base = small ? "state-badge state-badge-sm " : "state-badge ";
+    if (!connected) return base + "state-offline";
+    if (gState === "RUNNING" || gState === "PREPARE") return base + "state-running";
+    if (gState === "PAUSE") return base + "state-pause";
+    if (gState === "FINISH") return base + "state-finish";
+    if (gState === "FAILED") return base + "state-failed";
+    return base + "state-idle";
+  }
+
+  function stateBadgeLabel(gState, connected) {
+    if (!connected) return "OFFLINE";
+    if (gState === "PAUSE") return "PAUSED";
+    return gState || "IDLE";
+  }
+
+  function setFooter(msg, cls) {
+    var f = el("footer");
+    f.className = "footer" + (cls ? (" " + cls) : "");
+    f.innerHTML = escapeHtml(msg);
+  }
+
+  function flashFooter(msg, cls) {
+    setFooter(msg, cls);
+    if (footerResetTimer) {
+      clearTimeout(footerResetTimer);
+    }
+    footerResetTimer = setTimeout(function() {
+      footerResetTimer = null;
+      if (lastStatus) {
+        updateDefaultFooter(lastStatus);
+      }
+    }, 3500);
+  }
+
+  function updateDefaultFooter(st) {
+    if (footerResetTimer) {
+      return;
+    }
+    if (!st.connected) {
+      setFooter("MQTT offline: " + (st.mqtt_error || st.printer_ip), "footer-err");
+      return;
+    }
+    var stale = st.stale_seconds;
+    var age = (stale !== null && stale !== undefined) ? (Math.round(stale) + "s ago") : "syncing";
+    var wifi = st.wifi_signal ? (" | " + st.wifi_signal) : "";
+    setFooter("X1C " + st.printer_ip + wifi + " | " + age, "");
+  }
+
+  // ==================== TAB SWITCHING ====================
+  window.switchTab = function(name) {
+    if (name !== "status" && name !== "controls" && name !== "live") {
+      return;
+    }
+    activeTab = name;
+    var tabs = ["status", "controls", "live"];
+    for (var i = 0; i < tabs.length; i++) {
+      var t = tabs[i];
+      el("tab-btn-" + t).className = (t === name) ? "tab-btn tab-btn-active" : "tab-btn";
+      el("panel-" + t).className = (t === name) ? "tab-panel tab-panel-active" : "tab-panel";
+    }
+    if (name === "live") {
+      startCameraLoop();
+    } else {
+      stopCameraLoop();
+    }
+  };
+
+  // ==================== LIVE CAMERA (HIGH-FPS DOUBLE-BUFFER) ====================
+  function clearCamTimer() {
+    if (camTimer) {
+      clearTimeout(camTimer);
+      camTimer = null;
+    }
+  }
+
+  function updateLiveDot() {
+    var liveActive = (activeTab === "live" && !camPaused);
+    el("tab-live-dot").className = liveActive ? "live-dot live-dot-on" : "live-dot";
+  }
+
+  function stopCameraLoop() {
+    clearCamTimer();
+    camInFlight = false;
+    camFpsFrames = 0;
+    camFpsStart = 0;
+    updateLiveDot();
+  }
+
+  function startCameraLoop() {
+    updateLiveDot();
+    if (activeTab !== "live" || camPaused) {
+      return;
+    }
+    clearCamTimer();
+    camFpsFrames = 0;
+    camFpsStart = new Date().getTime();
+    fetchNextCameraFrame();
+  }
+
+  function scheduleNextFrame(delayMs) {
+    clearCamTimer();
+    if (activeTab !== "live" || camPaused) {
+      return;
+    }
+    camTimer = setTimeout(fetchNextCameraFrame, delayMs);
+  }
+
+  function fetchNextCameraFrame() {
+    if (activeTab !== "live" || camPaused || camInFlight) {
+      return;
+    }
+    camInFlight = true;
+    if (camFrameCount === 0) {
+      el("cam-status-lbl").innerHTML = "CONNECTING...";
+      el("cam-msg").innerHTML = "Starting high-FPS X1C feed...";
+      el("cam-msg").style.display = "block";
+    }
+    var backImg = el(camNextSlot === 0 ? "cam-img-a" : "cam-img-b");
+    var frontImg = el(camNextSlot === 0 ? "cam-img-b" : "cam-img-a");
+    backImg.onload = function() {
+      camInFlight = false;
+      backImg.onload = null;
+      backImg.onerror = null;
+      if (activeTab !== "live") {
+        return;
+      }
+      camFrameCount++;
+      camFpsFrames++;
+      camNextSlot = 1 - camNextSlot;
+      backImg.style.zIndex = "2";
+      frontImg.style.zIndex = "1";
+      backImg.style.display = "block";
+      el("cam-msg").style.display = "none";
+      el("cam-dot").className = "conn-dot conn-on";
+      el("cam-status-lbl").innerHTML = camPaused ? "FEED PAUSED" : "LIVE FEED";
+
+      var nowMs = new Date().getTime();
+      if (!camFpsStart) {
+        camFpsStart = nowMs;
+      } else {
+        var elapsed = nowMs - camFpsStart;
+        if (elapsed >= 1200) {
+          camClientFps = Math.round((camFpsFrames * 10000) / elapsed) / 10;
+          el("cam-meta").innerHTML = camClientFps.toFixed(1) + " FPS";
+          camFpsFrames = 0;
+          camFpsStart = nowMs;
+        }
+      }
+      scheduleNextFrame(0);
+    };
+    backImg.onerror = function() {
+      camInFlight = false;
+      backImg.onload = null;
+      backImg.onerror = null;
+      if (activeTab !== "live") {
+        return;
+      }
+      el("cam-dot").className = "conn-dot";
+      el("cam-status-lbl").innerHTML = "RECONNECTING...";
+      if (camFrameCount === 0) {
+        el("cam-msg").innerHTML = "Waiting for X1C camera...";
+        el("cam-msg").style.display = "block";
+      }
+      scheduleNextFrame(1000);
+    };
+    backImg.src = "/api/camera.jpg?_t=" + (new Date().getTime());
+  }
+
+  window.onToggleFeed = function() {
+    camPaused = !camPaused;
+    var btn = el("btn-live-pause");
+    if (camPaused) {
+      stopCameraLoop();
+      el("cam-status-lbl").innerHTML = "FEED PAUSED";
+      el("cam-dot").className = "conn-dot";
+      btn.className = "btn btn-live-act btn-feed-off";
+      btn.innerHTML = 'RESUME FEED<span class="btn-sub">TAP FOR LIVE</span>';
+    } else {
+      btn.className = "btn btn-live-act btn-feed-on";
+      btn.innerHTML = 'PAUSE FEED<span class="btn-sub">HIGH-FPS LIVE</span>';
+      startCameraLoop();
+    }
+  };
+
+  // ==================== TELEMETRY RENDERING ====================
+  function renderAms(ams) {
+    var container = el("ams-table");
+    var meta = el("ams-meta");
+    if (!ams || !ams.trays || ams.trays.length === 0) {
+      meta.innerHTML = "No AMS";
+      container.innerHTML = '<div class="ams-cell"><div class="ams-pill"><div class="ams-slot">NO AMS DETECTED</div></div></div>';
+      return;
+    }
+
+    if (ams.units && ams.units.length > 0) {
+      var parts = [];
+      for (var u = 0; u < ams.units.length; u++) {
+        var unit = ams.units[u];
+        var prefix = unit.is_ht ? "HT" : "AMS";
+        parts.push(prefix + " " + Math.round(unit.temp) + "&deg; " + unit.humidity + "%");
+      }
+      meta.innerHTML = parts.join(" | ");
+    } else {
+      meta.innerHTML = ams.trays.length + " slots";
+    }
+
+    var html = "";
+    for (var i = 0; i < ams.trays.length; i++) {
+      var t = ams.trays[i];
+      var cls = "ams-pill";
+      if (t.is_ht) cls += " ams-pill-ht";
+      if (t.active) cls += " ams-pill-active";
+      var remText = (t.remain !== null && t.remain >= 0) ? (t.remain + "%") : (t.loaded ? "OK" : "--");
+      var typeShort = t.type || "--";
+      if (typeShort.length > 6) {
+        typeShort = typeShort.substring(0, 6);
+      }
+      html += '<div class="ams-cell">';
+      html += '<div class="' + cls + '">';
+      html += '<div class="ams-slot">' + escapeHtml(t.label) + (t.active ? '*' : '') + '</div>';
+      html += '<div class="ams-swatch" style="background:' + escapeHtml(t.color) + '"></div>';
+      html += '<div class="ams-type">' + escapeHtml(typeShort) + '</div>';
+      html += '<div class="ams-rem">' + escapeHtml(remText) + '</div>';
+      html += '</div></div>';
+    }
+    container.innerHTML = html;
+  }
+
+  function renderStatus(st) {
+    lastStatus = st;
+    var gState = st.gcode_state || "UNKNOWN";
+    var pct = parseInt(st.mc_percent, 10);
+    if (isNaN(pct) || pct < 0) pct = 0;
+    if (pct > 100) pct = 100;
+    var etaStr = formatEta(st.mc_remaining_time);
+    var nozStr = formatTemp(st.nozzle_temper);
+    var bedStr = formatTemp(st.bed_temper);
+    var chmbStr = (st.chamber_temper !== null && st.chamber_temper !== undefined) ? formatTemp(st.chamber_temper) : "--";
+
+    // Alert banner (shared across all tabs)
+    var banner = el("alert-banner");
+    if (!st.connected) {
+      banner.style.display = "block";
+      banner.innerHTML = "PRINTER MQTT OFFLINE (" + escapeHtml(st.printer_ip) + ")";
+    } else if (st.print_error && st.print_error !== 0) {
+      banner.style.display = "block";
+      banner.innerHTML = "PRINT ERROR " + escapeHtml(st.print_error_hex) + " (" + st.print_error + ")";
+    } else if (st.hms_count && st.hms_count > 0) {
+      banner.style.display = "block";
+      banner.innerHTML = "HMS ALERT: " + st.hms_count + " ACTIVE WARNING(S)";
+    } else {
+      banner.style.display = "none";
+    }
+
+    // --- TAB 1: STATUS ---
+    el("conn-dot").className = st.connected ? "conn-dot conn-on" : "conn-dot";
+    var badge = el("state-badge");
+    badge.className = stateBadgeClass(gState, st.connected, false);
+    badge.innerHTML = escapeHtml(stateBadgeLabel(gState, st.connected));
+
+    el("layer-val").innerHTML = st.layer_num + "/" + st.total_layer_num;
+    el("pct-val").innerHTML = String(pct);
+    el("eta-val").innerHTML = etaStr;
+    el("stage-text").innerHTML = escapeHtml(st.stg_name || gState);
+    el("prog-fill").style.width = pct + "%";
+    el("prog-fill").style.background = (gState === "PAUSE") ? "#FFB300" : ((gState === "FAILED") ? "#FF5252" : "#00E676");
+    el("job-name").innerHTML = escapeHtml(st.subtask_name ? st.subtask_name : "Bambu Lab X1C");
+
+    var nozNow = parseFloat(st.nozzle_temper);
+    var nozEl = el("nozzle-now");
+    nozEl.innerHTML = nozStr + "&deg;";
+    nozEl.className = (!isNaN(nozNow) && nozNow >= 50) ? "temp-main hot-nozzle" : "temp-main";
+    el("nozzle-tgt").innerHTML = "/ " + formatTemp(st.nozzle_target_temper) + "&deg;C";
+
+    var bedNow = parseFloat(st.bed_temper);
+    var bedEl = el("bed-now");
+    bedEl.innerHTML = bedStr + "&deg;";
+    bedEl.className = (!isNaN(bedNow) && bedNow >= 45) ? "temp-main hot-bed" : "temp-main";
+    el("bed-tgt").innerHTML = "/ " + formatTemp(st.bed_target_temper) + "&deg;C";
+
+    el("chmb-now").innerHTML = chmbStr + "&deg;C";
+    renderAms(st.ams);
+
+    // --- TAB 2: CONTROLS ---
+    var cBadge = el("ctrl-state-badge");
+    cBadge.className = stateBadgeClass(gState, st.connected, true);
+    cBadge.innerHTML = escapeHtml(stateBadgeLabel(gState, st.connected));
+    el("ctrl-summary").innerHTML = pct + "% | " + etaStr + " | " + nozStr + "&deg;/" + bedStr + "&deg;";
+
+    var btnPr = el("btn-pr");
+    if (gState === "PAUSE") {
+      btnPr.className = "btn btn-resume";
+      btnPr.innerHTML = 'RESUME<span class="btn-sub">CONTINUE</span>';
+    } else if (gState === "RUNNING" || gState === "PREPARE") {
+      btnPr.className = "btn btn-pause";
+      btnPr.innerHTML = 'PAUSE<span class="btn-sub">HOLD PRINT</span>';
+    } else {
+      btnPr.className = "btn btn-pause btn-dim";
+      btnPr.innerHTML = 'PAUSE<span class="btn-sub">' + escapeHtml(gState) + '</span>';
+    }
+
+    var spd = parseInt(st.spd_lvl, 10) || 2;
+    el("ctrl-spd-val").innerHTML = escapeHtml(speedNames[spd] || "STANDARD 100%");
+    for (var s = 1; s <= 4; s++) {
+      el("btn-spd-" + s).className = (s === spd) ? "btn btn-spd btn-spd-on" : "btn btn-spd";
+    }
+
+    var isLightOn = (st.chamber_light === "on");
+    var btnLight = el("btn-light");
+    var btnLiveLight = el("btn-live-light");
+    if (isLightOn) {
+      btnLight.className = "btn btn-light btn-light-on";
+      btnLight.innerHTML = 'CHAMBER LIGHT: ON<span class="btn-sub">TAP TO TURN OFF</span>';
+      btnLiveLight.className = "btn btn-live-act btn-light-on";
+      btnLiveLight.innerHTML = 'LIGHT: ON<span class="btn-sub">TAP TO TURN OFF</span>';
+    } else {
+      btnLight.className = "btn btn-light btn-light-off";
+      btnLight.innerHTML = 'CHAMBER LIGHT: OFF<span class="btn-sub">TAP TO TURN ON</span>';
+      btnLiveLight.className = "btn btn-live-act btn-light-off";
+      btnLiveLight.innerHTML = 'LIGHT: OFF<span class="btn-sub">TAP TO TURN ON</span>';
+    }
+
+    var pFan = parseInt(st.part_fan_pct, 10) || 0;
+    var aFan = parseInt(st.aux_fan_pct, 10) || 0;
+    var cFan = parseInt(st.chamber_fan_pct, 10) || 0;
+    el("fan-part-val").innerHTML = pFan + "%";
+    el("fan-aux-val").innerHTML = aFan + "%";
+    el("fan-chamber-val").innerHTML = cFan + "%";
+    el("btn-fan-part").className = pFan > 0 ? "btn btn-fan btn-fan-on" : "btn btn-fan";
+    el("btn-fan-aux").className = aFan > 0 ? "btn btn-fan btn-fan-on" : "btn btn-fan";
+    el("btn-fan-chamber").className = cFan > 0 ? "btn btn-fan btn-fan-on" : "btn btn-fan";
+
+    // --- TAB 3: LIVE TELEMETRY STRIP ---
+    el("live-pct").innerHTML = pct + "%";
+    el("live-eta").innerHTML = etaStr;
+    el("live-temps").innerHTML = nozStr + "&deg;/" + bedStr + "&deg;";
+    el("live-chmb").innerHTML = chmbStr + "&deg;C";
+    el("live-layer").innerHTML = "L " + st.layer_num + "/" + st.total_layer_num;
+
+    updateDefaultFooter(st);
+  }
+
+  function pollStatus() {
+    if (pollInFlight) {
+      return;
+    }
+    pollInFlight = true;
+    var xhr = new XMLHttpRequest();
+    xhr.open("GET", "/api/status?_t=" + (new Date().getTime()), true);
+    xhr.timeout = 4000;
+    xhr.onreadystatechange = function() {
+      if (xhr.readyState === 4) {
+        pollInFlight = false;
+        if (xhr.status === 200) {
+          try {
+            var data = JSON.parse(xhr.responseText);
+            renderStatus(data);
+          } catch (e) {
+            setFooter("JSON parse error", "footer-err");
+          }
+        } else {
+          setFooter("Bridge HTTP error: " + xhr.status, "footer-err");
+        }
+      }
+    };
+    xhr.onerror = function() {
+      pollInFlight = false;
+      setFooter("Bridge unreachable", "footer-err");
+    };
+    xhr.ontimeout = function() {
+      pollInFlight = false;
+      setFooter("Bridge timeout", "footer-err");
+    };
+    try {
+      xhr.send(null);
+    } catch (e) {
+      pollInFlight = false;
+    }
+  }
+
+  function sendCommand(cmd, val, label) {
+    flashFooter("Sending: " + label + "...", "");
+    var xhr = new XMLHttpRequest();
+    xhr.open("POST", "/api/command", true);
+    xhr.setRequestHeader("Content-Type", "application/json");
+    xhr.onreadystatechange = function() {
+      if (xhr.readyState === 4) {
+        if (xhr.status === 200) {
+          flashFooter("OK: " + label, "footer-ok");
+          setTimeout(pollStatus, 500);
+        } else {
+          var errMsg = "Err " + xhr.status;
+          try {
+            var d = JSON.parse(xhr.responseText);
+            if (d && d.detail) errMsg = d.detail;
+          } catch (e) {}
+          flashFooter("Failed: " + errMsg, "footer-err");
+        }
+      }
+    };
+    var body = { command: cmd };
+    if (val !== undefined && val !== null) {
+      body.value = val;
+    }
+    try {
+      xhr.send(JSON.stringify(body));
+    } catch (e) {
+      flashFooter("Send error", "footer-err");
+    }
+  }
+
+  function disarmStop() {
+    stopArmed = false;
+    if (stopTimer) {
+      clearTimeout(stopTimer);
+      stopTimer = null;
+    }
+    var btn = el("btn-stop");
+    btn.className = "btn btn-stop";
+    btn.innerHTML = 'STOP<span class="btn-sub">2-TAP CANCEL</span>';
+  }
+
+  window.onPauseResume = function() {
+    var gState = lastStatus ? lastStatus.gcode_state : "";
+    if (gState === "PAUSE") {
+      sendCommand("resume", null, "RESUME");
+    } else {
+      sendCommand("pause", null, "PAUSE");
+    }
+  };
+
+  window.onStopTap = function() {
+    if (!stopArmed) {
+      stopArmed = true;
+      var btn = el("btn-stop");
+      btn.className = "btn btn-stop-arm";
+      btn.innerHTML = 'CONFIRM?<span class="btn-sub">TAP TO STOP</span>';
+      flashFooter("Tap STOP again within 4s to cancel", "footer-err");
+      stopTimer = setTimeout(disarmStop, 4000);
+      return;
+    }
+    disarmStop();
+    sendCommand("stop", null, "STOP PRINT");
+  };
+
+  window.onSetSpeed = function(lvl) {
+    sendCommand("speed", lvl, "SPEED " + (speedNames[lvl] || lvl));
+  };
+
+  window.onLightToggle = function() {
+    var isOn = lastStatus && lastStatus.chamber_light === "on";
+    if (isOn) {
+      sendCommand("light_off", null, "LIGHT OFF");
+    } else {
+      sendCommand("light_on", null, "LIGHT ON");
+    }
+  };
+
+  window.onFanCycle = function(which) {
+    var cur = 0;
+    if (lastStatus) {
+      if (which === "part") cur = parseInt(lastStatus.part_fan_pct, 10) || 0;
+      else if (which === "aux") cur = parseInt(lastStatus.aux_fan_pct, 10) || 0;
+      else if (which === "chamber") cur = parseInt(lastStatus.chamber_fan_pct, 10) || 0;
+    }
+    var next = (cur < 25) ? 50 : ((cur < 80) ? 100 : 0);
+    sendCommand("fan_" + which, next, which.toUpperCase() + " FAN " + next + "%");
+  };
+
+  // Subtle 1-2px pixel-shift every 5 minutes to prevent LCD image retention
+  setInterval(function() {
+    shiftIndex = (shiftIndex + 1) % shiftOffsets.length;
+    var pair = shiftOffsets[shiftIndex];
+    var appEl = el("app");
+    appEl.style.left = pair[0] + "px";
+    appEl.style.top = pair[1] + "px";
+  }, 300000);
+
+  window.onload = function() {
+    setTimeout(function() {
+      window.scrollTo(0, 1);
+    }, 200);
+    pollStatus();
+    setInterval(pollStatus, 2000);
+  };
+})();
+</script>
+</body>
+</html>

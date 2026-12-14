@@ -1,0 +1,25 @@
+# Local configuration & secrets (NEVER commit printer access codes or keystores)
+.env
+*.keystore
+*.jks
+*.idsig
+
+# Python virtual environment & logs
+.venv/
+__pycache__/
+*.py[cod]
+*.log
+
+# Android build intermediates & downloaded third-party jars
+android-app/build/
+android-app/libs/*.jar
+android-app/x1c-app-release.apk
+
+# Temporary ADB / CAD / local verification scratch files
+_launcher.db
+_kiosk_setup.sh
+verify_*.png
+android-app/verify_*.png
+enclosure-cad/*.FCBak
+makerworld-upload/
+release-dist/
